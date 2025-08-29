@@ -53,7 +53,7 @@ export default function PropertyCard({ property }: PropertyCardProps) {
           />
         </Button>
         
-        {property.reviewCount > 50 && (
+        {property.reviewCount && property.reviewCount > 50 && (
           <div className="absolute bottom-3 left-3">
             <span className="bg-background text-foreground px-2 py-1 rounded-lg text-xs font-medium">
               Superhost

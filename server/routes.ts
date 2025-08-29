@@ -1,4 +1,5 @@
 import type { Express } from "express";
+import express from "express";
 import { createServer, type Server } from "http";
 import Stripe from "stripe";
 import { storage } from "./storage";
@@ -6,13 +7,15 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertPropertySchema, insertBookingSchema, insertReviewSchema } from "@shared/schema";
 import { z } from "zod";
 
-if (!process.env.STRIPE_SECRET_KEY) {
-  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+// Initialize Stripe only if secret is available
+let stripe: Stripe | undefined;
+if (process.env.STRIPE_SECRET_KEY) {
+  stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+    apiVersion: "2025-08-27.basil",
+  });
+} else {
+  console.warn('STRIPE_SECRET_KEY not found - payment features will be disabled');
 }
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2023-10-16",
-});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -169,6 +172,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Stripe payment routes
   app.post("/api/create-payment-intent", isAuthenticated, async (req, res) => {
     try {
+      if (!stripe) {
+        return res.status(503).json({ message: "Payment service is not available - Stripe not configured" });
+      }
+      
       const { amount, bookingId } = req.body;
       
       const paymentIntent = await stripe.paymentIntents.create({
@@ -188,6 +195,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Webhook for Stripe payment confirmation
   app.post("/api/stripe-webhook", express.raw({ type: 'application/json' }), async (req, res) => {
+    if (!stripe) {
+      return res.status(503).json({ message: "Payment service is not available - Stripe not configured" });
+    }
+    
     const sig = req.headers['stripe-signature'];
     
     try {

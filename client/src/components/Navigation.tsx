@@ -53,9 +53,9 @@ export default function Navigation() {
                     >
                       <Menu className="text-muted-foreground px-3" size={16} />
                       <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
-                        {user?.profileImageUrl ? (
+                        {(user as any)?.profileImageUrl ? (
                           <img 
-                            src={user.profileImageUrl} 
+                            src={(user as any).profileImageUrl} 
                             alt="Profile" 
                             className="w-8 h-8 rounded-full object-cover"
                             data-testid="img-user-avatar"

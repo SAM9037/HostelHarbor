@@ -78,31 +78,35 @@ export class DatabaseStorage implements IStorage {
 
   // Property operations
   async getProperties(search?: string, filters?: any): Promise<Property[]> {
-    let query = db.select().from(properties).where(eq(properties.isActive, true));
+    let whereConditions = [eq(properties.isActive, true)];
     
     if (search) {
-      query = query.where(
+      whereConditions.push(
         or(
           ilike(properties.title, `%${search}%`),
           ilike(properties.location, `%${search}%`),
           ilike(properties.city, `%${search}%`)
-        )
+        )!
       );
     }
 
     if (filters?.propertyType) {
-      query = query.where(eq(properties.propertyType, filters.propertyType));
+      whereConditions.push(eq(properties.propertyType, filters.propertyType));
     }
 
     if (filters?.roomType) {
-      query = query.where(eq(properties.roomType, filters.roomType));
+      whereConditions.push(eq(properties.roomType, filters.roomType));
     }
 
     if (filters?.maxPrice) {
-      query = query.where(gte(properties.pricePerMonth, filters.maxPrice));
+      whereConditions.push(gte(properties.pricePerMonth, filters.maxPrice));
     }
 
-    return await query.orderBy(desc(properties.rating));
+    return await db
+      .select()
+      .from(properties)
+      .where(and(...whereConditions))
+      .orderBy(desc(properties.rating));
   }
 
   async getProperty(id: string): Promise<Property | undefined> {

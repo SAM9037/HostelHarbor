@@ -16,7 +16,7 @@ export default function Home() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <div className="mb-6">
           <h2 className="text-2xl font-semibold text-foreground">
-            Welcome back, {user?.firstName || 'Guest'}!
+            Welcome back, {(user as any)?.firstName || 'Guest'}!
           </h2>
           <p className="text-muted-foreground">Find your next perfect stay</p>
         </div>
